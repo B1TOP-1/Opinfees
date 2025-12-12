@@ -1,0 +1,43 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "package.json",
+      "use": "@vercel/static-build",
+      "config": {
+        "distDir": "dist"
+      }
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/update-markets",
+      "dest": "/api/update-markets.py"
+    },
+    {
+      "src": "/api/search",
+      "dest": "/api/search.py"
+    },
+    {
+      "src": "/api/orderbook",
+      "dest": "/api/orderbook.py"
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/index.html"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/update-markets",
+      "schedule": "0 * * * *"
+    }
+  ],
+  "env": {
+    "OPINION_API_KEY": "@opinion_api_key",
+    "CRON_SECRET": "@cron_secret"
+  }
+}
