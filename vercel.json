@@ -33,7 +33,7 @@
   "crons": [
     {
       "path": "/api/update-markets",
-      "schedule": "0 * * * *"
+      "schedule": "0 0 * * *"
     }
   ],
   "env": {
