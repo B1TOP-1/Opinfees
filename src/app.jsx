@@ -189,7 +189,24 @@ export default function App() {
       }
 
       setSearchResults(data.results);
-      setStep(2);
+
+      // 智能跳转：如果只有一个结果，直接进入该市场
+      if (data.results.length === 1) {
+        const market = data.results[0];
+        setSelectedMarket(market);
+
+        // 如果有子市场，进入子市场选择
+        if (market.child_markets && market.child_markets.length > 0) {
+          setStep(2.5);
+        } else {
+          // 没有子市场，进入 Yes/No 选择
+          setSelectedSubMarket(null);
+          setStep(2.5);
+        }
+      } else {
+        // 多个结果，显示列表让用户选择
+        setStep(2);
+      }
     } catch (err) {
       setError(`网络错误: ${err.message}`);
     } finally {
@@ -365,14 +382,16 @@ export default function App() {
           </div>
         )}
 
-        {/* Step 2: 市场选择 */}
+        {/* Step 2: 市场选择（多个结果时显示"猜你想查"） */}
         {step === 2 && (
           <div className="w-full max-w-4xl mx-auto animate-fade-in-up">
             <div className="mb-6 text-center">
               <button onClick={() => setStep(1)} className="mb-3 inline-flex items-center text-stone-400 hover:text-orange-500 transition-colors">
                 <ArrowLeft size={16} className="mr-1" /> 返回搜索
               </button>
-              <h2 className="text-3xl font-bold text-stone-800 mb-2">搜索: {marketName}</h2>
+              <h2 className="text-3xl font-bold text-stone-800 mb-2">
+                <span className="text-orange-500">猜你想查</span> "{marketName}"
+              </h2>
               <p className="text-stone-500">找到 {searchResults.length} 个相关市场，请选择：</p>
             </div>
 

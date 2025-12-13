@@ -2,86 +2,70 @@
 
 一个用于计算 Opinion 预测市场交易费用的 Web 应用。
 
-## 🚀 快速开始
+🔗 **在线演示**: [opinfees.vercel.app](https://opinfees.vercel.app)
 
+---
+
+## ✨ 功能特性
+
+- 🔍 **智能搜索** - 从 Neon 数据库快速搜索市场
+- 📊 **真实订单簿** - 显示卖一到卖五的真实数据
+- 💰 **费用计算** - 基于真实订单簿深度计算交易费用
+- 🎯 **精准匹配** - 单个结果自动跳转，多个结果显示"猜你想查"
+- 📱 **响应式设计** - 支持移动端和桌面端
+
+---
+
+## 🚀 快速开始
 
 ### 本地开发
 
 ```bash
 # 安装依赖
 npm install
-pip install -r requirements.txt
 
 # 配置环境变量
 cp .env.example .env
-# 编辑 .env 填入你的 API Key
+# 编辑 .env 填入你的配置
 
 # 启动开发服务器
-vercel dev
+npm run dev
 ```
 
-访问 `http://localhost:3000`
+访问 `http://localhost:5173`
 
 ---
 
-## 📋 功能特性
-
-- ✅ **实时搜索** - 从数据库快速搜索市场
-- ✅ **真实订单簿** - 显示卖一到卖五的真实数据
-- ✅ **费用计算** - 基于真实订单簿深度计算交易费用
-- ✅ **自动更新** - 每小时自动更新市场数据
-- ✅ **响应式设计** - 支持移动端和桌面端
-
----
-
-## 🏗️ 技术栈
+## 📦 技术栈
 
 ### 前端
-- React 18
-- Vite 5
+- React 18 + Vite 5
 - Tailwind CSS 3
 - Lucide React (图标)
 
 ### 后端
 - Vercel Serverless Functions (Python)
-- Vercel Postgres (数据库)
-- Vercel Cron (定时任务)
+- Neon Postgres (数据库)
 
 ### API
 - Opinion OpenAPI
 
 ---
 
-## 📊 架构
+## 🗃️ 数据更新
 
-```
-Vercel Cron (每小时)
-    ↓
-更新市场数据 → Postgres 数据库
-    ↓
-用户搜索 → 查询数据库 → 显示结果
-    ↓
-选择 Yes/No → 获取订单簿 → 计算费用
-```
+由于 Vercel 地区限制，使用本地脚本手动更新市场数据：
 
----
+```bash
+# 配置 .env 文件
+OPINION_API_KEY=你的API密钥
+POSTGRES_URL=你的Neon数据库连接字符串
 
-## 🔧 环境变量
-
-需要配置以下环境变量：
-
-```env
-# Opinion API Key
-OPINION_API_KEY=your_api_key_here
-
-# Cron 安全密钥
-CRON_SECRET=your_random_secret_here
-
-# Postgres 数据库（Vercel 自动生成）
-POSTGRES_URL=postgresql://...
+# 运行更新脚本
+python local-update.py
 ```
 
-详见 [.env.example](./.env.example)
+详见 [LOCAL_UPDATE_GUIDE.md](./LOCAL_UPDATE_GUIDE.md)
 
 ---
 
@@ -90,37 +74,21 @@ POSTGRES_URL=postgresql://...
 ```
 tools/
 ├── api/                    # Serverless Functions
-│   ├── update-markets.py   # 更新市场数据
 │   ├── search.py           # 搜索市场
-│   └── orderbook.py        # 获取订单簿
+│   ├── orderbook.py        # 获取订单簿
+│   └── update-markets.py   # 更新市场数据（保留）
 ├── database/
 │   └── schema.sql          # 数据库表结构
 ├── src/                    # React 前端
 │   ├── app.jsx
 │   ├── main.jsx
 │   └── index.css
+├── local-update.py         # 本地更新脚本
+├── LOCAL_UPDATE_GUIDE.md   # 使用说明
 ├── vercel.json             # Vercel 配置
 ├── package.json
 └── requirements.txt
 ```
-
----
-
-## 📖 文档
-
-- [完整部署教程](./DEPLOYMENT_TUTORIAL.md) - 从零开始的详细步骤
-- [Postgres 部署指南](./POSTGRES_DEPLOY_GUIDE.md) - 数据库配置详解
-- [数据库方案说明](./DATABASE_SOLUTION.md) - 架构设计说明
-
----
-
-## 🎯 使用流程
-
-1. **搜索市场** - 输入关键词（如 "bitcoin"）
-2. **选择市场** - 从搜索结果中选择
-3. **选择子市场** - 如果有子市场，选择具体的
-4. **选择方向** - 点击 Yes 或 No
-5. **查看费用** - 显示真实订单簿和计算的费用
 
 ---
 
@@ -139,18 +107,14 @@ Fee = max(Notional × 8% × p(1-p) × 0.9, $0.5)
 
 ---
 
-## 🔄 数据更新
+## 🔧 环境变量
 
-### 自动更新（推荐）
+```env
+# Opinion API Key
+OPINION_API_KEY=你的API密钥
 
-- **Vercel Pro**: Vercel Cron 每小时自动运行
-- **免费版**: 使用外部 Cron 服务（如 cron-job.org）
-
-### 手动更新
-
-```bash
-curl -X GET "https://your-app.vercel.app/api/update-markets" \
-  -H "Authorization: Bearer your_cron_secret"
+# Neon 数据库连接
+POSTGRES_URL=postgresql://...
 ```
 
 ---
@@ -167,7 +131,7 @@ GET /api/search?q=bitcoin
 GET /api/orderbook?token_id=xxx
 ```
 
-### 更新市场数据（需要认证）
+### 更新市场数据（需要认证，不常用）
 ```
 GET /api/update-markets
 Authorization: Bearer {CRON_SECRET}
@@ -175,22 +139,15 @@ Authorization: Bearer {CRON_SECRET}
 
 ---
 
-## 🐛 故障排查
+## 🛠️ 部署
 
-### 搜索不到市场
+项目已配置自动部署到 Vercel：
 
-1. 检查数据库是否有数据：
-```sql
-SELECT COUNT(*) FROM markets;
-```
-
-2. 手动触发数据更新（见上方）
-
-### 订单簿显示 "API 繁忙"
-
-1. 等待几秒后重试
-2. 检查 OPINION_API_KEY 是否有效
-3. 查看 Vercel 函数日志
+1. 推送代码到 GitHub
+2. Vercel 自动检测并部署
+3. 配置 Neon 数据库
+4. 设置环境变量
+5. 本地运行更新脚本填充数据
 
 ---
 
@@ -204,16 +161,8 @@ MIT License
 
 - [Opinion](https://opinion.trade) - 提供 API
 - [Vercel](https://vercel.com) - 托管平台
+- [Neon](https://neon.tech) - Postgres 数据库
 - [Tailwind CSS](https://tailwindcss.com) - UI 框架
-
----
-
-## 📞 支持
-
-如有问题，请查看：
-- [部署教程](./DEPLOYMENT_TUTORIAL.md)
-- [Vercel 文档](https://vercel.com/docs)
-- [GitHub Issues](https://github.com/YOUR_USERNAME/opinfees-calculator/issues)
 
 ---
 

@@ -72,3 +72,63 @@ COMMENT ON COLUMN markets.is_child IS '是否为子市场';
 COMMENT ON COLUMN markets.last_seen_at IS '最后一次在API中看到的时间';
 COMMENT ON COLUMN markets.created_at IS '首次创建时间';
 COMMENT ON COLUMN markets.updated_at IS '最后更新时间';
+
+-- 创建视图：主市场和子市场按组显示
+CREATE OR REPLACE VIEW markets_grouped AS
+SELECT
+    m.market_id as market_id,
+    CASE
+        WHEN m.is_child = FALSE THEN '🔵 ' || m.market_title
+        ELSE '  └─ ' || m.market_title
+    END as market_title,
+    m.status,
+    m.yes_token_id,
+    m.no_token_id,
+    CASE
+        WHEN m.is_child = FALSE THEN NULL
+        ELSE m.parent_market_id
+    END as parent_market_id,
+    m.is_child,
+    m.last_seen_at,
+    m.created_at,
+    m.updated_at
+FROM (
+    -- 主市场
+    SELECT
+        market_id,
+        market_title,
+        status,
+        yes_token_id,
+        no_token_id,
+        parent_market_id,
+        is_child,
+        last_seen_at,
+        created_at,
+        updated_at,
+        market_id as group_id,
+        0 as display_order
+    FROM markets
+    WHERE is_child = FALSE
+
+    UNION ALL
+
+    -- 子市场
+    SELECT
+        market_id,
+        market_title,
+        status,
+        yes_token_id,
+        no_token_id,
+        parent_market_id,
+        is_child,
+        last_seen_at,
+        created_at,
+        updated_at,
+        parent_market_id as group_id,
+        market_id as display_order
+    FROM markets
+    WHERE is_child = TRUE
+) m
+ORDER BY m.group_id, m.display_order;
+
+COMMENT ON VIEW markets_grouped IS '主市场和子市场分组显示视图';
